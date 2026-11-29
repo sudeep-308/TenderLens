@@ -1,0 +1,37 @@
+# Backend & API
+fastapi
+uvicorn[standard]
+python-multipart
+pydantic
+pydantic-settings
+
+# Database
+sqlalchemy
+psycopg2-binary
+
+# Data Processing
+pandas
+numpy
+
+# Machine Learning
+scikit-learn
+joblib
+
+# NLP & Text Processing
+nltk
+spacy
+
+# Document Processing
+pypdf
+python-docx
+
+# AI & LLM Integration
+openai
+
+# Utilities
+python-dotenv
+requests
+httpx
+
+# Logging & Monitoring
+loguru
