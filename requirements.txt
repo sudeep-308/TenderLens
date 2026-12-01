@@ -38,3 +38,8 @@ loguru
 
 fastapi
 uvicorn
+
+fastapi
+uvicorn
+sqlalchemy
+psycopg[binary]
