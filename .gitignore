@@ -13,6 +13,11 @@ env/
 .env.*
 !.env.example
 
+# Uploaded tender files & local test DBs
+uploads/
+*.db
+*.sqlite3
+
 # IDE
 .vscode/
 .idea/
@@ -26,21 +31,3 @@ Thumbs.db
 
 # Jupyter
 .ipynb_checkpoints/
-
-# Python cache
-__pycache__/
-*.pyc
-
-# Virtual environment
-venv/
-.venv/
-
-# Environment variables and secrets
-.env
-
-# VS Code
-.vscode/
-
-# Operating system files
-.DS_Store
-Thumbs.db
