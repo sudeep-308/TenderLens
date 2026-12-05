@@ -8,8 +8,8 @@ AI-powered tender intelligence platform for analyzing RFP documents, modeling co
   - Requirement extraction & categorization (`financial`, `technical`, `eligibility`)
 - **Phase 2 — Decision Intelligence (In Progress)**
   - **Step 1: Company Digital Twin** *(Implemented)* — Structured company profiles covering financial capacity, technical capabilities, project experience, certifications, available resources, geographical reach, past tender performance, and readiness scoring
-  - **Step 2: Eligibility Assessment Engine** *(Next)*
-  - Risk Analysis, Competitiveness Scoring, Pricing Intelligence, Bid/No-Bid Engine, AI Explanation Engine, and Historical Learning *(Planned)*
+  - **Step 2: Eligibility Assessment Engine** *(Implemented)* — Deterministic rule-based matching of extracted tender requirements against the Company Digital Twin with `PASS` / `FAIL` / `REVIEW` verdicts, missing evidence detection, and per-requirement explanations
+  - **Step 3+: Risk Analysis, Competitiveness Scoring, Pricing Intelligence, Bid/No-Bid Engine, AI Explanation Engine, and Historical Learning** *(Planned)*
 
 ## Tech Stack
 - Python & FastAPI
@@ -33,18 +33,22 @@ TenderLens/
 │   │   │   ├── company.py
 │   │   │   └── requirement.py
 │   │   ├── schemas/
-│   │   │   └── company.py
+│   │   │   ├── company.py
+│   │   │   └── analysis.py
 │   │   ├── routes/
 │   │   │   ├── health.py
 │   │   │   ├── tender.py
-│   │   │   └── company.py
+│   │   │   ├── company.py
+│   │   │   └── analysis.py
 │   │   └── services/
 │   │       ├── pdf_extractor.py
 │   │       ├── requirement_extractor.py
-│   │       └── company_twin.py
+│   │       ├── company_twin.py
+│   │       └── eligibility_engine.py
 │   └── tests/
 │       ├── test_phase1.py
-│       └── test_company_digital_twin.py
+│       ├── test_company_digital_twin.py
+│       └── test_eligibility_engine.py
 ├── .env.example
 ├── requirements.txt
 └── README.md
@@ -79,3 +83,4 @@ TenderLens/
 ## Project Status
 - **Phase 1**: Core Infrastructure & Document Intelligence — complete.
 - **Phase 2 → Step 1**: Company Digital Twin — implemented (`/companies/` CRUD, sub-resources, and `/twin-summary` readiness scoring).
+- **Phase 2 → Step 2**: Eligibility Assessment Engine — implemented (`POST /analysis/eligibility` and `GET /analysis/tenders/{tender_id}/eligibility`).

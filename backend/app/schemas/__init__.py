@@ -1,5 +1,12 @@
 """Pydantic schemas package for TenderLens."""
 
+from .analysis import (
+    EligibilityReportOut,
+    EligibilityRequest,
+    EligibilitySummaryStatsOut,
+    EligibilityVerdict,
+    RequirementAssessmentOut,
+)
 from .company import (
     CertificationCreate,
     CertificationOut,
@@ -26,10 +33,15 @@ __all__ = [
     "CompanyOut",
     "CompanyTwinSummaryOut",
     "CompanyUpdate",
+    "EligibilityReportOut",
+    "EligibilityRequest",
+    "EligibilitySummaryStatsOut",
+    "EligibilityVerdict",
     "PastTenderOutcomeCreate",
     "PastTenderOutcomeOut",
     "ProjectCreate",
     "ProjectOut",
+    "RequirementAssessmentOut",
     "ResourceCreate",
     "ResourceOut",
 ]
