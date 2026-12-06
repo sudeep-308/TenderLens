@@ -8,7 +8,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from .config import settings
 from .database.connection import init_db
-from .routes import analysis, company, health, tender
+from .routes import analysis, auth, company, dashboard, health, tender
 
 logger = logging.getLogger(__name__)
 
@@ -43,6 +43,8 @@ def create_app() -> FastAPI:
     )
 
     application.include_router(health.router)
+    application.include_router(auth.router)
+    application.include_router(dashboard.router)
     application.include_router(tender.router)
     application.include_router(company.router)
     application.include_router(analysis.router)

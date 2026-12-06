@@ -1,5 +1,5 @@
 """API route modules for TenderLens."""
 
-from . import analysis, company, health, tender
+from . import analysis, auth, company, dashboard, health, tender
 
-__all__ = ["analysis", "company", "health", "tender"]
+__all__ = ["analysis", "auth", "company", "dashboard", "health", "tender"]

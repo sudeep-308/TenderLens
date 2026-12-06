@@ -1,86 +1,86 @@
 # TenderLens
 
-AI-powered tender intelligence platform for analyzing RFP documents, modeling company capabilities, evaluating eligibility, identifying risks, and supporting bid/no-bid decisions.
+Enterprise-grade AI Tender Decision Intelligence SaaS platform for analyzing RFP documents, modeling Company Digital Twins, evaluating eligibility, quantifying multi-category risks, scoring competitiveness, recommending Bid / No-Bid decisions, and generating downloadable PDF reports.
 
-## Features
-- **Phase 1 — Core Infrastructure & Document Intelligence**
-  - Tender document analysis (PDF ingestion & page-level text extraction)
-  - Requirement extraction & categorization (`financial`, `technical`, `eligibility`)
-- **Phase 2 — Decision Intelligence (In Progress)**
-  - **Step 1: Company Digital Twin** *(Implemented)* — Structured company profiles covering financial capacity, technical capabilities, project experience, certifications, available resources, geographical reach, past tender performance, and readiness scoring
-  - **Step 2: Eligibility Assessment Engine** *(Implemented)* — Deterministic rule-based matching of extracted tender requirements against the Company Digital Twin with `PASS` / `FAIL` / `REVIEW` verdicts, missing evidence detection, and per-requirement explanations
-  - **Step 3+: Risk Analysis, Competitiveness Scoring, Pricing Intelligence, Bid/No-Bid Engine, AI Explanation Engine, and Historical Learning** *(Planned)*
+## Roadmap Status
+- **Phase 1 — Core Infrastructure & Document Intelligence**: Complete
+- **Phase 2 — Decision Intelligence & Analytical Engines**: Complete
+- **Phase 3 — Interface, Integration & Deployment**: Complete
 
-## Tech Stack
-- Python & FastAPI
-- PostgreSQL & SQLAlchemy
-- Pydantic v2
-- pypdf (PDF processing)
-- NLP / Machine Learning / LLM *(later phases)*
+## Core Capabilities
+1. **Authentication & RBAC (`/auth`)**: JWT Bearer authentication (`PyJWT`) and PBKDF2-SHA256 password hashing with role tiers (`admin`, `bid_manager`, `analyst`, `viewer`).
+2. **Company Digital Twin (`/companies`)**: Structured modeling of legal identity, financials, certifications, project track record, workforce/equipment resources, geography, past tender outcomes, and readiness scoring.
+3. **Tender Ingestion & Requirement Extraction (`/tenders`)**: PDF parsing (`pypdf`) with page-level text extraction and classification into `financial`, `technical`, and `eligibility` requirements with confidence scores and mandatory flags.
+4. **Decision Intelligence Engines (`/analysis`)**:
+   - **Eligibility Assessment Engine**: Deterministic `PASS` / `FAIL` / `REVIEW` verification with blocking issues and missing evidence.
+   - **Risk Analysis Engine**: 6-category risk register (`financial`, `contractual`, `technical`, `operational`, `compliance`, `delivery`) scored by likelihood × impact with mitigations.
+   - **Bid Competitiveness & Pricing Engine**: Weighted 6-dimension scoring (`technical_capability`, `relevant_experience`, `financial_capacity`, `resource_availability`, `certification_alignment`, `past_performance`), contract value estimation, and margin guidance.
+   - **Bid / No-Bid Decision & Historical Calibration Engine**: Consolidates all pillars into `BID`, `NO-BID`, or `REVIEW_REQUIRED` with confidence score and conditions to win.
+   - **AI Explanation & Evidence Engine**: Grounded narrative reasoning and traceable evidence citations (with optional OpenAI enrichment when `OPENAI_API_KEY` is configured).
+5. **ReportLab PDF Decision Reports**: Downloadable executive decision report PDFs (`/analysis/reports/{id}/download` & `/analysis/tenders/{id}/report/pdf`).
+6. **Enterprise React Dashboard (`frontend/`)**: React 18 + Vite + Tailwind CSS + Recharts SPA featuring Executive Dashboard, Company Digital Twin Manager, Tender & Requirement Explorer, Decision Intelligence Studio, Decision History, and Admin Access Control.
 
-## Current Project Architecture
+## Architecture
 
 ```text
 TenderLens/
 ├── backend/
 │   ├── app/
-│   │   ├── main.py
-│   │   ├── config.py
-│   │   ├── database/
-│   │   │   └── connection.py
-│   │   ├── models/
-│   │   │   ├── tender.py
-│   │   │   ├── company.py
-│   │   │   └── requirement.py
-│   │   ├── schemas/
-│   │   │   ├── company.py
-│   │   │   └── analysis.py
-│   │   ├── routes/
-│   │   │   ├── health.py
-│   │   │   ├── tender.py
-│   │   │   ├── company.py
-│   │   │   └── analysis.py
-│   │   └── services/
-│   │       ├── pdf_extractor.py
-│   │       ├── requirement_extractor.py
-│   │       ├── company_twin.py
-│   │       └── eligibility_engine.py
-│   └── tests/
-│       ├── test_phase1.py
-│       ├── test_company_digital_twin.py
-│       └── test_eligibility_engine.py
-├── .env.example
-├── requirements.txt
-└── README.md
+│   │   ├── main.py                  # FastAPI application factory & routers
+│   │   ├── config.py                # Pydantic settings & JWT/DB/LLM config
+│   │   ├── core/security.py         # JWT auth, PBKDF2 hashing, RBAC guards
+│   │   ├── database/connection.py   # SQLAlchemy engine (PostgreSQL / SQLite)
+│   │   ├── models/                  # Tender, Requirement, Company, User, TenderAnalysisRecord
+│   │   ├── schemas/                 # Pydantic v2 request/response contracts
+│   │   ├── routes/                  # auth, dashboard, tender, company, analysis, health
+│   │   └── services/                # pdf_extractor, requirement_extractor, company_twin,
+│   │                                # eligibility_engine, risk_engine, competitiveness_engine,
+│   │                                # decision_engine, ai_explainer, report_generator
+│   ├── tests/                       # Phase 1, Phase 2, and Phase 3 E2E test suites
+│   └── Dockerfile
+├── frontend/
+│   ├── src/
+│   │   ├── api/client.js            # JWT-authenticated API client + PDF blob download
+│   │   ├── context/AuthContext.jsx  # Session & active Company Digital Twin state
+│   │   ├── components/              # Layout, ScoreBadge, KpiCard
+│   │   └── pages/                   # Login, Dashboard, Tenders, TenderDetail,
+│   │                                # DecisionStudio, CompanyProfile, History & Admin
+│   ├── nginx.conf                   # SPA fallback & /api reverse proxy
+│   └── Dockerfile
+├── docker-compose.yml               # PostgreSQL + FastAPI Backend + Nginx Frontend
+├── DEPLOYMENT_GUIDE.md
+└── requirements.txt
 ```
 
-## Quick Start
+## Quick Start (Local Development)
 
-1. **Install dependencies**
-   ```bash
-   pip install -r requirements.txt
-   ```
+### 1. Backend (FastAPI)
+```bash
+pip install -r requirements.txt
+cp .env.example .env
+# Optionally set DATABASE_URL=sqlite:///./tenderlens.db for zero-setup local testing
+uvicorn backend.app.main:app --reload
+```
+- API Docs (Swagger UI): `http://127.0.0.1:8000/docs`
+- Health Check: `http://127.0.0.1:8000/health`
 
-2. **Configure PostgreSQL**
-   Create the `tenderlens` database in PostgreSQL, then copy `.env.example` to `.env` and update `DATABASE_URL`:
-   ```bash
-   cp .env.example .env
-   ```
+### 2. Frontend (React + Vite + Tailwind)
+```bash
+cd frontend
+npm install
+npm run dev
+```
+- Web App: `http://localhost:5173` (automatically proxies `/api/*` to `http://127.0.0.1:8000/*`).
+- Click **"Launch Instant Demo Workspace"** on the login page to auto-create an admin session and seed a sample Company Digital Twin.
 
-3. **Run the FastAPI server**
-   ```bash
-   uvicorn backend.app.main:app --reload
-   ```
-   - Home: `http://127.0.0.1:8000/`
-   - Health check: `http://127.0.0.1:8000/health`
-   - Swagger UI: `http://127.0.0.1:8000/docs`
+### 3. Docker Compose (Full Stack + PostgreSQL)
+```bash
+docker compose up --build -d
+```
+- Frontend UI: `http://localhost:3000`
+- Backend API: `http://localhost:8000/docs`
 
-4. **Run tests**
-   ```bash
-   pytest backend/tests -v
-   ```
-
-## Project Status
-- **Phase 1**: Core Infrastructure & Document Intelligence — complete.
-- **Phase 2 → Step 1**: Company Digital Twin — implemented (`/companies/` CRUD, sub-resources, and `/twin-summary` readiness scoring).
-- **Phase 2 → Step 2**: Eligibility Assessment Engine — implemented (`POST /analysis/eligibility` and `GET /analysis/tenders/{tender_id}/eligibility`).
+### 4. Run Automated Tests
+```bash
+pytest backend/tests -v
+```

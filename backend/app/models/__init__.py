@@ -1,5 +1,6 @@
 """ORM models package for TenderLens."""
 
+from .analysis_record import TenderAnalysisRecord
 from .company import (
     Company,
     CompanyCertification,
@@ -9,6 +10,7 @@ from .company import (
 )
 from .requirement import Requirement
 from .tender import Tender
+from .user import User
 
 __all__ = [
     "Company",
@@ -18,4 +20,6 @@ __all__ = [
     "PastTenderOutcome",
     "Requirement",
     "Tender",
+    "TenderAnalysisRecord",
+    "User",
 ]

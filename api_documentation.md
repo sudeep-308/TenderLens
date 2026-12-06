@@ -7,134 +7,42 @@ TenderLens exposes RESTful APIs for tender document ingestion, requirement analy
 
 - **Framework:** FastAPI
 - **API Style:** REST
-- **Data Format:** JSON
-- **File Upload Format:** Multipart/form-data
-- **Base URL (Development):** `http://localhost:8000`
-- **API Prefix:** `/api/v1`
+- **Data Format:** JSON (with `application/pdf` binary streaming for ReportLab PDF downloads)
+- **File Upload Format:** `multipart/form-data`
+- **Base URL (Development):** `http://127.0.0.1:8000`
+- **Frontend Proxy Prefix (Nginx / Vite):** `/api` (rewritten to `/`)
 
-## 3. Authentication
-Authentication and authorization are planned to protect user-specific tender documents, company profiles, reports, and decision records.
+## 3. Authentication & RBAC
+Authentication uses JWT Bearer tokens (`Authorization: Bearer <token>`) signed with HS256 (`PyJWT`) and PBKDF2-SHA256 password hashing.
+Roles: `admin`, `bid_manager`, `analyst`, `viewer`.
+- `POST /auth/register`, `POST /auth/login`, `GET /auth/me`
+- `GET /auth/users`, `PATCH /auth/users/{user_id}/role` (`admin` only)
 
-## 4. API Endpoints
+## 4. Implemented Endpoints
 
-### 4.1 Health Check
+### 4.1 Health & Dashboard
+- `GET /` — API metadata
+- `GET /health` — API & database connectivity status
+- `GET /dashboard/overview` — Aggregated KPIs, recommendation mix, requirement categories, company readiness, and recent analyses
 
-**Endpoint:** `GET /health`
+### 4.2 Company Digital Twin (`/companies`)
+- `POST /companies/`, `GET /companies/`, `GET /companies/{company_id}`, `PATCH /companies/{company_id}`, `DELETE /companies/{company_id}`
+- `GET /companies/{company_id}/twin-summary`
+- Sub-resources: `/certifications`, `/projects`, `/resources`, `/past-tenders`
 
-**Purpose:** Checks whether the backend service is running.
+### 4.3 Tenders & Requirement Extraction (`/tenders`)
+- `POST /tenders/upload` (`multipart/form-data`)
+- `GET /tenders/`, `GET /tenders/{tender_id}`, `GET /tenders/{tender_id}/requirements`
+- `POST /tenders/{tender_id}/reprocess`, `DELETE /tenders/{tender_id}`
 
-**Example Response:**
-```json
-{
-  "status": "healthy",
-  "service": "TenderLens"
-}
-```
-
-### 4.2 Upload Tender
-
-**Endpoint:** `POST /api/v1/tenders/upload`
-
-**Purpose:** Uploads and validates a tender document.
-
-**Request Content-Type:** `multipart/form-data`
-
-**Request Parameters:**
-- `file`: Tender document.
-
-**Example Response:**
-```json
-{
-  "tender_id": "TND-1001",
-  "filename": "sample_tender.pdf",
-  "status": "uploaded"
-}
-```
-
-### 4.3 Analyze Tender
-
-**Endpoint:** `POST /api/v1/tenders/{tender_id}/analyze`
-
-**Purpose:** Initiates document processing and tender intelligence analysis.
-
-**Example Response:**
-```json
-{
-  "tender_id": "TND-1001",
-  "status": "analysis_started"
-}
-```
-
-### 4.4 Get Tender Details
-
-**Endpoint:** `GET /api/v1/tenders/{tender_id}`
-
-**Purpose:** Retrieves tender metadata and processing status.
-
-### 4.5 Get Extracted Requirements
-
-**Endpoint:** `GET /api/v1/tenders/{tender_id}/requirements`
-
-**Purpose:** Retrieves categorized tender requirements.
-
-**Example Response:**
-```json
-{
-  "tender_id": "TND-1001",
-  "requirements": [
-    {
-      "category": "technical",
-      "description": "Required technical qualification",
-      "mandatory": true,
-      "status": "pending_verification"
-    }
-  ]
-}
-```
-
-### 4.6 Eligibility Assessment
-
-**Endpoint:** `GET /api/v1/tenders/{tender_id}/eligibility`
-
-**Purpose:** Retrieves eligibility evaluation results.
-
-### 4.7 Risk Analysis
-
-**Endpoint:** `GET /api/v1/tenders/{tender_id}/risks`
-
-**Purpose:** Retrieves identified tender risks and severity assessments.
-
-### 4.8 Competitiveness Analysis
-
-**Endpoint:** `GET /api/v1/tenders/{tender_id}/competitiveness`
-
-**Purpose:** Retrieves the company's competitiveness assessment for the tender.
-
-### 4.9 Bid/No-Bid Recommendation
-
-**Endpoint:** `GET /api/v1/tenders/{tender_id}/decision`
-
-**Purpose:** Retrieves the consolidated bid/no-bid recommendation and its supporting rationale.
-
-**Example Response:**
-```json
-{
-  "tender_id": "TND-1001",
-  "recommendation": "BID",
-  "confidence": 0.82,
-  "reasons": [
-    "Mandatory eligibility criteria appear satisfied",
-    "Strong technical alignment",
-    "Manageable risk exposure"
-  ]
-}
-```
-
-### 4.10 Generate Report
-
-**Endpoint:** `POST /api/v1/tenders/{tender_id}/report`
-
-**Purpose:** Generates a consolidated tender analysis report.
+### 4.4 Decision Intelligence & ReportLab PDF Reports (`/analysis`)
+- `POST /analysis/eligibility` & `GET /analysis/tenders/{tender_id}/eligibility?company_id=...`
+- `POST /analysis/risks` & `GET /analysis/tenders/{tender_id}/risks?company_id=...`
+- `POST /analysis/competitiveness` & `GET /analysis/tenders/{tender_id}/competitiveness?company_id=...`
+- `POST /analysis/decision` & `GET /analysis/tenders/{tender_id}/decision?company_id=...`
+- `GET /analysis/history` & `GET /analysis/history/{analysis_id}`
+- `GET /analysis/reports/{analysis_id}/download` (ReportLab PDF download)
+- `GET /analysis/tenders/{tender_id}/report/pdf?company_id=...` (Direct ReportLab PDF generation)
 
 ## 5. Standard Error Responses
 
@@ -168,10 +76,10 @@ An unexpected server-side error occurred.
 - Include identifiers to track tender analysis requests.
 - Distinguish processing, completed, and failed states.
 
-## 7. API Versioning
+## 7. API Versioning & Documentation
 
-Endpoints use the `/api/v1` prefix to support future API changes and backward compatibility.
+Interactive OpenAPI / Swagger documentation is served automatically at `/docs` and `/redoc`.
 
 ## 8. Implementation Status
 
-Endpoints described in this document represent the planned API contract. Actual availability depends on backend implementation and testing.
+All Phase 1, Phase 2, and Phase 3 endpoints listed in Section 4 are implemented and verified by automated tests in `backend/tests/`.

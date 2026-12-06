@@ -21,9 +21,13 @@ joblib
 nltk
 spacy
 
-# Document Processing
+# Document Processing & PDF Reports
 pypdf
 python-docx
+reportlab
+
+# Authentication & Security
+PyJWT
 
 # AI & LLM Integration
 openai

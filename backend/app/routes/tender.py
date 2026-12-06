@@ -9,9 +9,11 @@ from pydantic import BaseModel, ConfigDict
 from sqlalchemy.orm import Session
 
 from ..config import settings
+from ..core.security import DELETE_ROLES, WRITE_ROLES, enforce_optional_roles, get_optional_current_user
 from ..database.connection import get_db
 from ..models.requirement import Requirement
 from ..models.tender import Tender
+from ..models.user import User
 from ..services.pdf_extractor import PDFExtractionError, extract_pdf_content
 from ..services.requirement_extractor import (
     VALID_CATEGORIES,
@@ -163,9 +165,11 @@ async def upload_tender(
     title: str | None = Form(None, description="Optional tender title"),
     reference_number: str | None = Form(None, description="Optional RFP/tender reference number"),
     issuing_organization: str | None = Form(None, description="Optional issuing organization"),
+    current_user: User | None = Depends(get_optional_current_user),
     db: Session = Depends(get_db),
 ) -> TenderDetailOut:
     """Ingest a PDF tender, extract page text, and persist classified requirements."""
+    enforce_optional_roles(current_user, WRITE_ROLES)
     original_name = Path(file.filename or "").name
     if not original_name or not original_name.lower().endswith(".pdf"):
         raise HTTPException(
@@ -249,6 +253,7 @@ async def upload_tender(
 def list_tenders(
     skip: int = Query(0, ge=0),
     limit: int = Query(20, ge=1, le=100),
+    _current_user: User | None = Depends(get_optional_current_user),
     db: Session = Depends(get_db),
 ) -> TenderListOut:
     """Return a paginated list of tenders ordered by most recently created."""
@@ -311,8 +316,13 @@ def get_tender_requirements(
     response_model=TenderDetailOut,
     summary="Reprocess an existing tender",
 )
-def reprocess_tender(tender_id: int, db: Session = Depends(get_db)) -> TenderDetailOut:
+def reprocess_tender(
+    tender_id: int,
+    current_user: User | None = Depends(get_optional_current_user),
+    db: Session = Depends(get_db),
+) -> TenderDetailOut:
     """Re-run PDF text and requirement extraction for a stored tender."""
+    enforce_optional_roles(current_user, WRITE_ROLES)
     tender = _get_tender_or_404(tender_id, db)
 
     pdf_path = Path(tender.file_path)
@@ -353,8 +363,13 @@ def reprocess_tender(tender_id: int, db: Session = Depends(get_db)) -> TenderDet
     status_code=status.HTTP_204_NO_CONTENT,
     summary="Delete a tender",
 )
-def delete_tender(tender_id: int, db: Session = Depends(get_db)) -> None:
+def delete_tender(
+    tender_id: int,
+    current_user: User | None = Depends(get_optional_current_user),
+    db: Session = Depends(get_db),
+) -> None:
     """Delete a tender, its extracted requirements, and its stored PDF file."""
+    enforce_optional_roles(current_user, DELETE_ROLES)
     tender = _get_tender_or_404(tender_id, db)
     file_path = Path(tender.file_path)
     db.delete(tender)

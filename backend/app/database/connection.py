@@ -9,17 +9,28 @@ from sqlalchemy.orm import Session, declarative_base, sessionmaker
 from ..config import settings
 
 
+def _resolve_database_url(raw_url: str) -> str:
+    """Use psycopg2 driver for plain postgresql:// URLs when psycopg v3 is absent."""
+    if raw_url.startswith("postgresql://"):
+        try:
+            import psycopg  # noqa: F401
+        except ImportError:
+            return raw_url.replace("postgresql://", "postgresql+psycopg2://", 1)
+    return raw_url
+
+
 def _build_engine():
     """Create a SQLAlchemy engine configured for PostgreSQL or SQLite."""
+    db_url = _resolve_database_url(settings.DATABASE_URL)
     connect_args = {}
     engine_kwargs: dict = {"pool_pre_ping": True}
 
-    if settings.DATABASE_URL.startswith("sqlite"):
+    if db_url.startswith("sqlite"):
         connect_args["check_same_thread"] = False
         engine_kwargs.pop("pool_pre_ping", None)
 
     return create_engine(
-        settings.DATABASE_URL,
+        db_url,
         connect_args=connect_args,
         **engine_kwargs,
     )
@@ -41,7 +52,7 @@ def get_db() -> Generator[Session, None, None]:
 
 def init_db() -> None:
     """Import all ORM models and create database tables if they do not exist."""
-    from ..models import company, requirement, tender  # noqa: F401
+    from ..models import analysis_record, company, requirement, tender, user  # noqa: F401
 
     Base.metadata.create_all(bind=engine)
 

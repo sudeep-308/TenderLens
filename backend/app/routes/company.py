@@ -7,6 +7,7 @@ from sqlalchemy import or_
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from ..core.security import DELETE_ROLES, WRITE_ROLES, enforce_optional_roles, get_optional_current_user
 from ..database.connection import get_db
 from ..models.company import (
     Company,
@@ -15,6 +16,7 @@ from ..models.company import (
     CompanyResource,
     PastTenderOutcome,
 )
+from ..models.user import User
 from ..schemas.company import (
     CertificationCreate,
     CertificationOut,
@@ -164,8 +166,13 @@ def _delete_child_record(
     status_code=status.HTTP_201_CREATED,
     summary="Create a Company Digital Twin",
 )
-def create_company(payload: CompanyCreate, db: Session = Depends(get_db)) -> CompanyDetailOut:
+def create_company(
+    payload: CompanyCreate,
+    current_user: User | None = Depends(get_optional_current_user),
+    db: Session = Depends(get_db),
+) -> CompanyDetailOut:
     """Create a complete Company Digital Twin profile with optional nested records."""
+    enforce_optional_roles(current_user, WRITE_ROLES)
     scalar_data = payload.model_dump(
         exclude={
             "certification_records",
@@ -253,9 +260,11 @@ def get_company(company_id: int, db: Session = Depends(get_db)) -> CompanyDetail
 def update_company(
     company_id: int,
     payload: CompanyUpdate,
+    current_user: User | None = Depends(get_optional_current_user),
     db: Session = Depends(get_db),
 ) -> CompanyDetailOut:
     """Partially update core attributes, financials, capabilities, or geography."""
+    enforce_optional_roles(current_user, WRITE_ROLES)
     company = _get_company_or_404(company_id, db)
     updates = payload.model_dump(exclude_unset=True)
 
@@ -292,8 +301,13 @@ def update_company(
     status_code=status.HTTP_204_NO_CONTENT,
     summary="Delete a Company Digital Twin",
 )
-def delete_company(company_id: int, db: Session = Depends(get_db)) -> None:
+def delete_company(
+    company_id: int,
+    current_user: User | None = Depends(get_optional_current_user),
+    db: Session = Depends(get_db),
+) -> None:
     """Delete a company and all associated Digital Twin records."""
+    enforce_optional_roles(current_user, DELETE_ROLES)
     company = _get_company_or_404(company_id, db)
     db.delete(company)
     db.commit()

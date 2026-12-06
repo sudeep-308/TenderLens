@@ -22,9 +22,16 @@ class Settings(BaseSettings):
     DATABASE_URL: str = "postgresql://postgres:postgres@localhost:5432/tenderlens"
 
     UPLOAD_DIR: str = "uploads"
+    REPORTS_DIR: str = "reports"
     MAX_UPLOAD_SIZE_MB: int = 25
 
+    JWT_SECRET_KEY: str = "tenderlens-dev-secret-change-in-production"
+    JWT_ALGORITHM: str = "HS256"
+    JWT_EXPIRE_MINUTES: int = 1440
+    REQUIRE_AUTH: bool = False
+
     OPENAI_API_KEY: str | None = None
+    OPENAI_MODEL: str = "gpt-4o-mini"
 
     model_config = SettingsConfigDict(
         env_file=".env",
@@ -36,6 +43,13 @@ class Settings(BaseSettings):
     def upload_path(self) -> Path:
         """Return the resolved upload directory path and ensure it exists."""
         path = Path(self.UPLOAD_DIR)
+        path.mkdir(parents=True, exist_ok=True)
+        return path
+
+    @property
+    def reports_path(self) -> Path:
+        """Return the resolved generated reports directory path and ensure it exists."""
+        path = Path(self.REPORTS_DIR)
         path.mkdir(parents=True, exist_ok=True)
         return path
 

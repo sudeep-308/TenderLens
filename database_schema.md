@@ -5,11 +5,19 @@ TenderLens uses a structured database to store tender information, company profi
 
 ## 2. Database Technology
 
-- **Database:** PostgreSQL
+- **Database:** PostgreSQL (with SQLite support for local dev/testing)
 - **ORM:** SQLAlchemy
 - **Data Model:** Relational
-- **Primary Key Strategy:** UUID
-- **Relationship Strategy:** Foreign keys and relational constraints
+- **Primary Key Strategy:** Auto-incrementing Integer IDs
+- **Relationship Strategy:** Foreign keys (`ON DELETE CASCADE` / `SET NULL`) and indexed lookup columns
+
+## 3. Implemented Tables
+- `users`: Authenticated accounts (`id`, `full_name`, `email`, `hashed_password`, `role`, `is_active`, `default_company_id`, timestamps)
+- `companies`: Company Digital Twin profiles (identity, financial capacity, technical domains/stack, geography, past win counters)
+- `company_certifications`, `company_projects`, `company_resources`, `past_tender_outcomes`: Digital Twin child tables
+- `tenders`: Uploaded RFP PDFs, page-level text (`pages_data` JSON), status
+- `requirements`: Extracted requirements (`category`, `title`, `description`, `page_number`, `mandatory`, `keywords_matched`, `confidence_score`)
+- `tender_analysis_records`: Persisted Phase 2/3 consolidated Bid/No-Bid evaluations (`eligibility_status`, `eligibility_score`, `overall_risk_score`, `risk_level`, `competitiveness_score`, `recommendation`, `confidence_score`, `estimated_bid_value`, `recommended_margin_pct`, `analysis_payload` JSON, `report_path`)
 
 ## 3. Core Entities
 

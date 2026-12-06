@@ -6,6 +6,7 @@ __pycache__/
 # Virtual environment
 venv/
 .venv/
+.venv*/
 env/
 
 # Environment variables and secrets
@@ -13,10 +14,15 @@ env/
 .env.*
 !.env.example
 
-# Uploaded tender files & local test DBs
+# Uploaded tender files, reports & local test DBs
 uploads/
+reports/
 *.db
 *.sqlite3
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
 
 # IDE
 .vscode/
